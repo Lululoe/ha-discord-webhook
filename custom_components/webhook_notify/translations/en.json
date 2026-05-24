@@ -1,0 +1,68 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Webhook Notifier Initial Setup",
+        "description": "Configure the name and type of your webhook notifier entity.",
+        "data": {
+          "name": "Integration Instance Name",
+          "webhook_url": "Webhook URL",
+          "webhook_type": "Webhook Type (Discord or Custom)"
+        }
+      },
+      "discord": {
+        "title": "Discord Template Configuration",
+        "description": "Set up options for the Discord webhook template.",
+        "data": {
+          "critical_ping": "Critical Ping Target (@everyone, @here or None)",
+          "default_username": "Default Username (Optional)",
+          "default_avatar_url": "Default Avatar URL (Optional)"
+        }
+      },
+      "custom": {
+        "title": "Custom Schema Configuration",
+        "description": "Set up parameters for your custom webhook integration.",
+        "data": {
+          "custom_headers": "Custom Headers (JSON string, Optional)",
+          "custom_payload": "Custom Payload Template (Jinja2 JSON payload string)"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Invalid URL. Please enter a valid HTTP or HTTPS URL.",
+      "invalid_json": "Invalid JSON format. Please check your syntax."
+    },
+    "abort": {
+      "already_configured": "This Webhook Notifier is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Webhook Notifier Configuration",
+        "description": "Modify the webhook URL and notification type.",
+        "data": {
+          "webhook_url": "Webhook URL",
+          "webhook_type": "Webhook Type (Discord or Custom)"
+        }
+      },
+      "discord": {
+        "title": "Discord Template Options",
+        "description": "Configure options for the Discord webhook template.",
+        "data": {
+          "critical_ping": "Critical Ping Target (@everyone, @here or None)",
+          "default_username": "Default Username (Optional)",
+          "default_avatar_url": "Default Avatar URL (Optional)"
+        }
+      },
+      "custom": {
+        "title": "Custom Schema Options",
+        "description": "Configure custom webhook parameters.",
+        "data": {
+          "custom_headers": "Custom Headers (JSON string, Optional)",
+          "custom_payload": "Custom Payload Template (Jinja2 JSON payload string)"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "domain": "webhook_notify",
+  "name": "Webhook Notifier",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/Lululoe/ha-discord-webhook",
+  "iot_class": "cloud_push",
+  "requirements": [],
+  "version": "1.0.0"
+}
