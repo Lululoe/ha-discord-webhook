@@ -1,0 +1,149 @@
+{
+  "send": {
+    "name": "Send notification"  ,
+    "description": "Send a rich webhook notification, with support for Discord embeds, camera snapshots, file attachments, and critical pings.",
+    "target": {
+      "entity": {
+        "domain": "notify"
+      }
+    },
+    "fields": {
+      "entity_id": {
+        "name": "Notifier entity",
+        "description": "The webhook_notify entity to use for sending.",
+        "required": true,
+        "example": "notify.my_discord_bot",
+        "selector": {
+          "entity": {
+            "domain": "notify"
+          }
+        }
+      },
+      "message": {
+        "name": "Message",
+        "description": "The main text body of the notification.",
+        "required": true,
+        "example": "Motion detected in the living room!",
+        "selector": {
+          "text": {}
+        }
+      },
+      "title": {
+        "name": "Title",
+        "description": "Optional embed title (Discord template only).",
+        "required": false,
+        "example": "🏠 Security Alert",
+        "selector": {
+          "text": {}
+        }
+      },
+      "camera": {
+        "name": "Camera entity",
+        "description": "One or more camera entity IDs whose snapshots will be attached.",
+        "required": false,
+        "example": "camera.front_door",
+        "selector": {
+          "entity": {
+            "domain": "camera",
+            "multiple": true
+          }
+        }
+      },
+      "image": {
+        "name": "Image URL or path",
+        "description": "A URL or local file path to attach as an image.",
+        "required": false,
+        "example": "https://example.com/image.jpg",
+        "selector": {
+          "text": {}
+        }
+      },
+      "critical": {
+        "name": "Critical",
+        "description": "If true, prepends the configured critical ping target (@everyone or @here) to the message.",
+        "required": false,
+        "default": false,
+        "selector": {
+          "boolean": {}
+        }
+      },
+      "mention": {
+        "name": "Mention override",
+        "description": "Override the mention target. Use 'everyone', 'here', or a Discord role/user ID.",
+        "required": false,
+        "example": "everyone",
+        "selector": {
+          "text": {}
+        }
+      },
+      "color": {
+        "name": "Embed color",
+        "description": "Hex color code for the Discord embed sidebar (Discord template only).",
+        "required": false,
+        "example": "#FF5733",
+        "selector": {
+          "text": {}
+        }
+      },
+      "username": {
+        "name": "Username override",
+        "description": "Override the default webhook username for this message.",
+        "required": false,
+        "example": "Alert Bot",
+        "selector": {
+          "text": {}
+        }
+      },
+      "avatar_url": {
+        "name": "Avatar URL override",
+        "description": "Override the default webhook avatar URL for this message.",
+        "required": false,
+        "selector": {
+          "text": {}
+        }
+      },
+      "footer": {
+        "name": "Embed footer",
+        "description": "Text to display in the embed footer (Discord template only).",
+        "required": false,
+        "example": "Home Assistant",
+        "selector": {
+          "text": {}
+        }
+      },
+      "thumbnail": {
+        "name": "Thumbnail URL",
+        "description": "URL of a small thumbnail image shown in the top-right of the embed.",
+        "required": false,
+        "selector": {
+          "text": {}
+        }
+      },
+      "fields": {
+        "name": "Embed fields",
+        "description": "List of field objects ({name, value, inline}) for a Discord embed.",
+        "required": false,
+        "selector": {
+          "object": {}
+        }
+      },
+      "tts": {
+        "name": "Text-to-speech",
+        "description": "If true, Discord will read the message aloud in the channel.",
+        "required": false,
+        "default": false,
+        "selector": {
+          "boolean": {}
+        }
+      },
+      "embeds": {
+        "name": "Raw embeds override",
+        "description": "Fully custom Discord embed objects list. Overrides all other embed parameters.",
+        "required": false,
+        "selector": {
+          "object": {}
+        }
+      }
+    }
+  }
+}

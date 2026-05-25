@@ -5,19 +5,22 @@ from datetime import datetime
 import json
 import logging
 import os
+import re
 from typing import Any
 
 import aiohttp
 import voluptuous as vol
 
 from homeassistant.components.notify import (
+    DOMAIN as NOTIFY_DOMAIN,
     NotifyEntity,
     NotifyEntityFeature,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_NAME
-from homeassistant.core import HomeAssistant
+from homeassistant.const import CONF_NAME, ATTR_MESSAGE
+from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers import template
+import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.components.camera import async_get_image
@@ -40,13 +43,57 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+
+def _slugify(name: str) -> str:
+    """Convert a name to a slug suitable for a service name."""
+    slug = name.lower().strip()
+    slug = re.sub(r"[^a-z0-9_]+", "_", slug)
+    slug = re.sub(r"_+", "_", slug).strip("_")
+    return slug or "webhook_notifier"
+
 async def async_setup_entry(
     hass: HomeAssistant,
     config_entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up the Webhook Notifier entity."""
-    async_add_entities([WebhookNotifyEntity(hass, config_entry)])
+    """Set up the Webhook Notifier entity and legacy notify service."""
+    entity = WebhookNotifyEntity(hass, config_entry)
+    async_add_entities([entity])
+
+    # Also register a legacy-style notify.<name> service that accepts
+    # message, title, and a full `data` dict for rich features.
+    service_name = _slugify(
+        config_entry.data.get(CONF_NAME) or config_entry.title or "webhook_notifier"
+    )
+
+    legacy_schema = vol.Schema(
+        {
+            vol.Required(ATTR_MESSAGE): cv.string,
+            vol.Optional("title"): cv.string,
+            vol.Optional("data"): dict,
+        },
+        extra=vol.ALLOW_EXTRA,
+    )
+
+    async def handle_legacy_send(call: ServiceCall) -> None:
+        """Handle a call to the legacy notify.<name> service."""
+        message: str = call.data[ATTR_MESSAGE]
+        title: str | None = call.data.get("title")
+        data: dict[str, Any] = call.data.get("data") or {}
+        await entity.async_send_message(message, title=title, data=data)
+
+    hass.services.async_register(
+        NOTIFY_DOMAIN,
+        service_name,
+        handle_legacy_send,
+        schema=legacy_schema,
+    )
+    _LOGGER.debug("Registered legacy notify service: notify.%s", service_name)
+
+    # Remove the service when the config entry is unloaded.
+    config_entry.async_on_unload(
+        lambda: hass.services.async_remove(NOTIFY_DOMAIN, service_name)
+    )
 
 
 class WebhookNotifyEntity(NotifyEntity):
@@ -103,27 +150,43 @@ class WebhookNotifyEntity(NotifyEntity):
         """Return the custom payload."""
         return self._config_entry.options.get(CONF_CUSTOM_PAYLOAD, self._config_entry.data.get(CONF_CUSTOM_PAYLOAD, '{"content": "{{ message }}"}'))
 
-    async def async_send_message(self, message: str, title: str | None = None, **kwargs: Any) -> None:
-        """Send a notification message."""
-        data = kwargs.get("data") or {}
+    async def async_send_message(self, message: str, title: str | None = None, data: dict | None = None, **kwargs: Any) -> None:
+        """Send a notification message.
+
+        This method now accepts a `data` dict directly (the standard Home Assistant
+        notify service passes the payload under the `data` key) and also
+        normalises a possible nested `data` entry (e.g. ``data: {data: {...}}``)
+        that was used in the original examples.
+        """
+        # Normalise payload data – Home Assistant may provide it as a separate
+        # argument or nested inside ``kwargs['data']``.
+        payload_data = data or {}
+        if not payload_data:
+            # Look for a nested dict supplied via the original ``kwargs``
+            # signature (e.g. ``kwargs.get('data')`` may contain ``{'data': {...}}``).
+            nested = kwargs.get("data") or {}
+            if isinstance(nested, dict) and "data" in nested:
+                payload_data = nested.get("data", {})
+            else:
+                payload_data = nested
         
         # 1. Fetch attachments (cameras, files, URLs)
-        attachments = await self._async_get_attachments(data)
+        attachments = await self._async_get_attachments(payload_data)
         
         # 2. Build payload and headers
         payload: dict | str = {}
         headers: dict | None = None
         
         if self._webhook_type == WEBHOOK_TYPE_DISCORD:
-            payload = self._build_discord_payload(message, title, data, attachments)
+            payload = self._build_discord_payload(message, title, payload_data, attachments)
         else:
-            payload = self._build_custom_payload(message, title, data)
+            payload = self._build_custom_payload(message, title, payload_data)
             if self._custom_headers:
                 try:
                     headers = json.loads(self._custom_headers)
                 except Exception as err:
                     _LOGGER.error("Failed to parse custom headers JSON: %s", err)
-                    
+        
         # 3. Dispatch Webhook
         await self._async_send_webhook(payload, headers, attachments)
         

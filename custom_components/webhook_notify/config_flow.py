@@ -147,15 +147,14 @@ class WebhookNotifyConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         config_entry: config_entries.ConfigEntry,
     ) -> WebhookNotifyOptionsFlowHandler:
         """Get the options flow for this handler."""
-        return WebhookNotifyOptionsFlowHandler(config_entry)
+        return WebhookNotifyOptionsFlowHandler()
 
 
 class WebhookNotifyOptionsFlowHandler(config_entries.OptionsFlow):
     """Handle options flow for the integration."""
 
-    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
+    def __init__(self) -> None:
         """Initialize options flow."""
-        self.config_entry = config_entry
         self._webhook_url: str | None = None
         self._webhook_type: str | None = None
 

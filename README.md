@@ -44,7 +44,7 @@ A flexible Home Assistant integration that creates `notify` entities targeting w
 
 ## Service Usage & Examples
 
-Trigger notifications using the standard `notify.send_message` action, targeting your webhook entity.
+Trigger notifications using either the generic `notify.notify` service (message and optional title) or the more feature‑rich `notify.send_message` action for this integration.
 
 ### Discord Webhook with Embed & Fields
 ```yaml
