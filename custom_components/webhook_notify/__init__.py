@@ -7,6 +7,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
+from . import notify
 
 _LOGGER = logging.getLogger(__name__)
 

@@ -17,7 +17,7 @@ from homeassistant.components.notify import (
     NotifyEntityFeature,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_NAME, ATTR_MESSAGE
+from homeassistant.const import CONF_NAME
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers import template
 import homeassistant.helpers.config_validation as cv
@@ -68,7 +68,7 @@ async def async_setup_entry(
 
     legacy_schema = vol.Schema(
         {
-            vol.Required(ATTR_MESSAGE): cv.string,
+            vol.Required("message"): cv.string,
             vol.Optional("title"): cv.string,
             vol.Optional("data"): dict,
         },
@@ -77,7 +77,7 @@ async def async_setup_entry(
 
     async def handle_legacy_send(call: ServiceCall) -> None:
         """Handle a call to the legacy notify.<name> service."""
-        message: str = call.data[ATTR_MESSAGE]
+        message: str = call.data["message"]
         title: str | None = call.data.get("title")
         data: dict[str, Any] = call.data.get("data") or {}
         await entity.async_send_message(message, title=title, data=data)
